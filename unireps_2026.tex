@@ -266,7 +266,7 @@ Let us now consider the feature vectors read at the output of the [CLS] token pa
 %\end{figure}
 \begin{table}[t]
   \centering
-  \caption{\textbf{Probes on the frozen [CLS] representations} (ImageNet-1K validation set). Top-1: linear head; MSE: displacement between two randomly shifted views ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$.}
+  \caption{\textbf{Probes on the frozen [CLS] representations} (ImageNet-1K validation set). The probes receive complete $128\times128$ views at random positions ($\sigma=0.33$): the $S\times S$ region downsampled (uniform) or the foveal mosaic (foveal; Section~\ref{sec:views}). Top-1: linear head, one view; MSE: displacement between two views ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$.}
   \label{tab:probes}
   \begin{tabular}{lcccc}
     \toprule
