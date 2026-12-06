@@ -52,6 +52,7 @@
 \newlength{\panelHb}\setlength{\panelHb}{26.75cm}   % second row (panels 3, 4)
 % figure on a white rectangle; optional argument = outer width
 \newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
+\newcommand{\figcapsmall}[1]{\par\vspace{0.2cm}{\raggedright\footnotesize\color{black!80}#1\par}}
 \newcommand{\figcap}[1]{\par\vspace{0.2cm}{\raggedright\small\color{black!80}#1\par}}
 \newcommand{\z}{\bm{z}}
 \newcommand{\x}{\bm{x}}
@@ -98,10 +99,10 @@ Each view is a crop of the image, shifted at random from its center, and turned 
 \centering
 \wfig{01_pipeline.pdf}\par
 \raggedright
-\figcap{\textbf{Foveated views.} The image is zoomed ($\times1.5$); a view of size $S\times S$ is cropped around a center $(x,y)$ drawn from a Gaussian ($\sigma=0.33$, normalized coordinates); four nested crops of sides $S, S/2, S/4, S/8$ are resized to $64\times64$ and assembled into a $128\times128$ mosaic. Positional embeddings: linear combination of DINO's encodings at the positions of the patches within the pyramid.}
+\figcap{\textbf{Foveated views.} The image is zoomed ($\times1.5$); a view of size $S\times S$ is cropped around a center $(x,y)$ drawn from a Gaussian ($\sigma=0.33$, normalized coordinates); four nested crops of sides $S, S/2, S/4, S/8$ are resized to $64\times64$ and assembled into a $128\times128$ mosaic.}
 
 \vspace{0.6cm}
-The [CLS] attention falls on the same regions for uniform and foveal inputs; peripheral details lose their share of attention once blurred.
+The [CLS] attention differs markedly between the two inputs: uniform views spread it over the scene, including peripheral details, whereas foveal models concentrate it on the center of the view, except for the largest objects (here, the bus).
 
 \vspace{0.4cm}
 \begin{minipage}[c]{0.56\linewidth}
@@ -114,20 +115,21 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 \panel{pB}{\panelH}{2.\ Decoding position: the inverse model}
 {Our own eye movements tell us how views relate in space. Can this motor signal bring spatial information into a representation?}
 {%
+\small
 Self-supervised encoders such as DINO produce global descriptors rich in semantics but nearly blind to space. To promote \textbf{equivariance} in the representation, we fine-tune DINO with three losses: $L_1$, consistency with a slow (EMA) teacher~[2], keeps the semantics; $L_2$, the \textbf{forward model}~[3,4], predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}~[5,6], recovers $\av$ from $(\z_1,\z_2')$.
 
-\vspace{0.5cm}
+\vspace{0.9cm}
 \begin{minipage}[c]{0.44\linewidth}
   \wfig{02_2_training.pdf}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.53\linewidth}
-  {\raggedright\small\color{black!80}\textbf{Student--teacher training} on triplets $(\x_1,\x_2,\av)$, $L=L_1+L_2+L_3$. The inverse model (3-layer MLP) reads the teacher's $\z_2'$, not the prediction, to avoid a leak of $\av$. Learning rates $10^{-6}$ (backbone) $<10^{-5}$ (predictor) $<10^{-4}$ (inverse); EMA momentum $0.9999$; ImageNet-1k, $20$ epochs, AdamW; $\sigma$ grows from $0.07$ to $0.33$; outer pyramid levels of $\x_1$ masked at random.\par}
+  {\raggedright\footnotesize\color{black!80}\textbf{Student--teacher training} of a DINO backbone on triplets $(\x_1,\x_2,\av)$. $\z_2$ is predicted from the displacement $\av$ by \textbf{cross-attention} to the tokens of $\x_1$ (cross-attention weights learned from scratch). The inverse model (3-layer MLP) predicts $\av$ from views embeddings $z_1$ and the teacher's $\z_2'$ to avoid a leak of $\av$ (gradients pass through $\z_1$). The teacher is updated as an exponential moving average (EMA) of the student\par}
 \end{minipage}
 
-\vspace{0.6cm}
-An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, the displacement error drops by two thirds or more, while top-1 accuracy changes by a few points. \textbf{Without $L_3$}, the error stays at DINO's level.
+\vspace{0.9cm}
+$L=L_1+L_2+L_3$; An invariant code would satisfy $L_1$ and $L_2$, but not $L_3$. After fine-tuning, the displacement prediction error drops by two thirds or more on both foveal or uniform views. Without $L_3$, the error stays at DINO's level. Regarding the label prediction, fine-tuning has opposite effects on the two inputs: it costs $3.4$ points on uniform views, but recovers $2.3$ points on foveal views.
 
-\vspace{0.3cm}
+\vspace{0.9cm}
 \centering
 {\setlength{\fboxsep}{0.3cm}\colorbox{white}{\begin{tabular}{lcccc}
   \toprule
@@ -140,7 +142,7 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
   \bottomrule
 \end{tabular}}}\par
 \raggedright
-\figcap{\textbf{Classification and shift prediction} (ImageNet-1K validation set), on $128\times128$ views at random positions ($\sigma=0.33$). Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
+\figcapsmall{\textbf{Classification and shift prediction}. The probes take as input the embeddings of $128\times128$ views cropped at random positions ($\sigma=0.33$) in ImageNet-1K images, given either as uniform views or as foveal mosaics. Top-1: linear head trained for $20$ epochs on randomly shifted views; MSE: MLP trained for $100$ epochs to predict the displacement between two views ($2\sigma^2\approx0.22$ for a constant guess). Test on the ImageNet-1K validation set. For comparison, DINO on the full $224\times224$ image reaches $78.4\%$. Foveal, fine-tuned without $L_3$: $64.8\%$, $0.138$.}
 }
 
 \vspace{0.6cm}
@@ -154,10 +156,10 @@ Run in parallel over an $11\times11$ grid of displacements, the forward model tu
 \centering
 \wfig{06_prediction-map.pdf}\par
 \raggedright
-\figcap{\textbf{Spatial prediction map.} (a)~The predictor, fed with a grid of $11\times11$ coordinates and cross-attending to the tokens of a single foveal view, outputs an $11\times11\times768$ tensor. (b)~Foveal input. (c)~Norm of the predicted vectors. (d)~Reference view $\z_q$ centered on a cat, from another image. (e)~Visual input. (f)~Cosine similarity between $\z_q$ and the predicted vectors $\z_{ij}$. Forward model (validation MSE): $0.022$, against $0.043$ for the no-motion baseline $\z_1'$.}
+\figcap{\textbf{Spatial prediction map.} (a)~The predictor, fed with a grid of $11\times11$ coordinates and cross-attending to the tokens of a single foveal view, outputs an $11\times11\times768$ tensor. (b)~Foveal input. (c)~Norm of the predicted vectors. (d)~Reference view $\z_q$ centered on a cat, from another image. (e)~Visual input. (f)~Cosine similarity between $\z_q$ and the predicted vectors $\z_{ij}$.}
 
 \vspace{0.6cm}
-\textbf{Confidence}: the norm of the predictions is higher over the most characteristic parts of the animals (muzzle, eyes).
+\textbf{Confidence}: the norm of the predictions is higher over the most characteristic parts of the animals (eyes, ears, ...).
 
 \vspace{0.3cm}
 \textbf{Semantic content}: the cosine similarity with the encoding of a cat, taken from another image, peaks over the cat, although this region is seen only at low resolution.
