@@ -84,7 +84,7 @@
 
 % ---------------------------------------------------------------- abstract
 {\color{ink}\rule{\linewidth}{2pt}}\par\vspace{0.3cm}
-\textbf{Abstract.} Brains and vision models encode space differently: views gathered by saccades \emph{vs.}\ dense image grids. To address the encoding of space in a world without a fixed reference grid, we fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade, organizing the visual space as spatial relations between views.\par
+\textbf{Abstract.} Brains and vision models encode space differently: views gathered by saccades \emph{vs.}\ dense image grids. To address the encoding of space in a world without a fixed reference grid, we fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade, organizing the visual space as an ensemble of relations between views.\par
 \vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}\par
 \vspace{0.6cm}\nointerlineskip
 
