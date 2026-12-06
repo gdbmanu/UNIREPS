@@ -42,7 +42,7 @@
     \end{minipage}
   \end{minipage}}}
 
-\newlength{\footH}\setlength{\footH}{6.6cm}
+\newlength{\footH}\setlength{\footH}{7.6cm}
 \newlength{\panelH}\setlength{\panelH}{27.8cm}
 % figure on a white rectangle; optional argument = outer width
 \newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
@@ -54,29 +54,39 @@
 % ================================================================= poster
 \begin{document}
 \begin{frame}[t]
-\vspace*{0.6cm}
+\vspace*{1.0cm}
 \hspace*{1.2cm}\begin{minipage}{\dimexpr\paperwidth-2.4cm}
 
 % ---------------------------------------------------------------- title
-\begin{center}
+\newlength{\titleH}\setlength{\titleH}{7.2cm}
+\begin{minipage}[c][\titleH][c]{0.24\linewidth}
+  \includegraphics[height=\titleH]{logos/int.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+\centering
   {\Huge\bfseries\color{ink} Sparse Scene Encoding with\\[0.2em] Foveated View Set Transformers}\par\vspace{0.8cm}
   {\Large Emmanuel Daucé\textsuperscript{1,2} \qquad Laurent U Perrinet\textsuperscript{1}}\par\vspace{0.3cm}
-  {\normalsize \textsuperscript{1}Institut de Neurosciences de la Timone, CNRS, Aix-Marseille Univ \qquad \textsuperscript{2}Centrale Méditerranée \qquad Marseille, France}\par\vspace{0.2cm}
+  {\normalsize \textsuperscript{1}Institut de Neurosciences de la Timone, CNRS, Aix-Marseille Univ\\ \textsuperscript{2}Centrale Méditerranée \qquad Marseille, France}\par\vspace{0.2cm}
   {\small UniReps: Unifying Representations in Neural Models -- NeurIPS 2026 Workshop}
-\end{center}
+\end{minipage}\hfill
+\begin{minipage}[c][\titleH][c]{0.18\linewidth}
+  \raggedleft
+  \includegraphics[height=0.45\titleH]{logos/centrale_med.png}\par\vspace{0.1\titleH}
+  \includegraphics[height=0.45\titleH]{logos/cnrs.png}
+\end{minipage}
 \vspace{0.6cm}
 
 % ---------------------------------------------------------------- abstract
 {\color{ink}\rule{\linewidth}{2pt}}\par\vspace{0.3cm}
 \textbf{Abstract.} Self-supervised visual encoders such as DINO produce global descriptors rich in semantics but nearly blind to space: shifted views of a scene are mapped to near-identical vectors. We fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade.\par
 \vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}
-\vspace{0.6cm}
+\vspace{0.4cm}
 
 % ================================================================ panels 1 | 2
 \panel{pA}{\panelH}{1.\ Foveal views: how does the eye see the world?}
-{The fovea covers only a few degrees of the visual field. What does a vision transformer make of a world sampled through such a narrow window?}
+{How does the brain interpret the surrounding \textbf{space} through a window as narrow as the fovea?}
 {%
-Each view is a crop of the image, shifted at random from its center, and turned into a $128\times128$ \textbf{pyramidal mosaic}: sharp center, blurred periphery. A pretrained \textbf{DINO ViT-B/8} encodes the mosaic; its [CLS] token $\z$ is the representation of the view.
+Each view is a crop of the image, shifted at random from its center, and turned into a $128\times128$ \textbf{pyramidal mosaic}: sharp center, blurred periphery. A pretrained \textbf{DINO ViT-B/8}~[1] encodes the mosaic; its [CLS] token $\z$ is the representation of the view.
 
 \vspace{0.5cm}
 \centering
@@ -98,7 +108,7 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 \panel{pB}{\panelH}{2.\ Decoding position: the inverse model}
 {How do we know where things are, when the eye never stops moving? Can a representation trained to be invariant tell where it is looking?}
 {%
-DINO's [CLS] token is trained for \textbf{invariance}: the displacement between two views can hardly be decoded from it. We fine-tune it with three losses: $L_1$, consistency with a slow (EMA) teacher, keeps the semantics; $L_2$, the \textbf{forward model}, predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}, recovers $\av$ from $(\z_1,\z_2')$.
+DINO's [CLS] token is trained for \textbf{invariance}: the displacement between two views can hardly be decoded from it. We fine-tune it with three losses: $L_1$, consistency with a slow (EMA) teacher~[2], keeps the semantics; $L_2$, the \textbf{forward model}~[3,4], predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}~[5,6], recovers $\av$ from $(\z_1,\z_2')$.
 
 \vspace{0.5cm}
 \begin{minipage}[c]{0.44\linewidth}
@@ -113,7 +123,7 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
 
 \vspace{0.3cm}
 \centering
-\begin{tabular}{lcccc}
+{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\begin{tabular}{lcccc}
   \toprule
   & \multicolumn{2}{c}{Uniform views} & \multicolumn{2}{c}{Foveal views} \\
   \cmidrule(lr){2-3}\cmidrule(lr){4-5}
@@ -122,14 +132,14 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
   Top-1 (\%) $\uparrow$ & $73.5$ & $70.1$ & $62.8$ & $65.1$ \\
   Displacement MSE $\downarrow$ & $0.127$ & $0.043$ & $0.146$ & $\mathbf{0.039}$ \\
   \bottomrule
-\end{tabular}\par
+\end{tabular}}}\par
 \raggedright
-\figcap{\textbf{Probes on frozen representations} (ImageNet-1K validation set). Inputs: embeddings of $128\times128$ views at random positions ($\sigma=0.33$), uniform or foveal. Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
+\figcap{\textbf{Classification and shift prediction} (ImageNet-1K validation set). Inputs: embeddings of $128\times128$ views at random positions ($\sigma=0.33$), uniform or foveal. Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
 }
 
 \vspace{0.8cm}
 % ================================================================ panels 3 | 4
-\panel{pC}{\panelH}{3.\ Reading the scene from a single view}
+\panel{pC}{\panelH}{3.\ Predicting the scene from a single view}
 {When we fixate one point, we already expect what lies around it. Can a single glance predict the rest of the scene?}
 {%
 Run in parallel over an $11\times11$ grid of displacements, the forward model turns \textbf{one central view} into a predictive map of view vectors. It halves the error of a predictor that ignores the displacement.
@@ -141,10 +151,10 @@ Run in parallel over an $11\times11$ grid of displacements, the forward model tu
 \figcap{\textbf{Spatial prediction map.} (a)~The predictor, fed with a grid of $11\times11$ coordinates and cross-attending to the tokens of a single foveal view, outputs an $11\times11\times768$ tensor. (b)~Foveal input. (c)~Norm of the predicted vectors. (d)~Reference view $\z_q$ centered on a cat, from another image. (e)~Visual input. (f)~Cosine similarity between $\z_q$ and the predicted vectors $\z_{ij}$. Forward model (validation MSE): $0.022$, against $0.043$ for the no-motion baseline $\z_1'$.}
 
 \vspace{0.6cm}
-The \textbf{norm} of the predictions is higher over the most characteristic parts of the animals (muzzle, eyes).
+\textbf{Confidence}: the norm of the predictions is higher over the most characteristic parts of the animals (muzzle, eyes).
 
 \vspace{0.3cm}
-The \textbf{cosine similarity} with the encoding of a cat, taken from another image, peaks over the cat, although this region is seen only at low resolution.
+\textbf{Semantic content}: the cosine similarity with the encoding of a cat, taken from another image, peaks over the cat, although this region is seen only at low resolution.
 }\hfill
 \panel{pD}{\panelH}{4.\ How does the brain encode a whole scene?}
 {Each saccade brings a new glimpse, yet we perceive one stable scene. What must be kept from past views, and how is the next saccade chosen?}
@@ -158,7 +168,7 @@ A scene is stored as a \textbf{view set}: the [CLS] vectors of the visited views
 \figcap{\textbf{View-set transformer.} (a)~Two-block set transformer without positional encoding: $1$ to $14$ view vectors in, $\z^*$ out through a cross-attention token (MSE, $100$ epochs, AdamW). Each image has $30$ views at random positions; $\z^*$ is the view with the highest linear-head score for the true label. (b)~Similarity between $\z^*$ and the prediction map of the current view. (c)~Displacement given by the inverse model from $\z_t$ and $\z^*$. (d)~Test without labels: central view classified, saccade to $\av^*$, new view classified; accuracy gain against central-view accuracy.}
 
 \vspace{0.6cm}
-A set transformer predicts, from a few views, a target $\z^*$: the view that best supports recognition. The inverse model turns $(\z_\text{center},\z^*)$ into a \textbf{saccade} $\av^*$.
+A set transformer~[7] predicts, from a few views, a target $\z^*$: the view that best supports recognition. The inverse model turns $(\z_\text{center},\z^*)$ into a \textbf{saccade} $\av^*$.
 
 \vspace{0.3cm}
 After the saccade, recognition improves with foveal views (\textbf{+2.5} points fine-tuned, +2 with DINO weights), but hardly with uniform views.
@@ -174,28 +184,30 @@ After the saccade, recognition improves with foveal views (\textbf{+2.5} points 
   \end{minipage}\vspace{0.5cm}\end{minipage}}\hfill
 \colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.5cm}
   \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
-  {\large\bfseries\color{ink}Perspectives}\par\vspace{0.3cm}
-  \small
-  \textbullet~The learned space is \emph{relative}: it depends on the moves of the agent.\\
-  \textbullet~Objects \emph{vs.}\ space, as in the ventral and dorsal pathways: $\z_t=(\bm{c}_t,\bm{p}_t)$?\\
-  \textbullet~Quantify the prediction maps on annotated objects (COCO).\\
-  \textbullet~Compare with primate recordings (RSA).\\
-  \textbullet~Limits: one backbone, one dataset, 2D translations.
+  {\large\bfseries\color{ink}Perspectives}\par\vspace{0.2cm}
+  \begin{minipage}[c]{0.56\linewidth}
+    \includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{fuster_where_what.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.41\linewidth}
+    \small\raggedright Objects \emph{vs.}\ space, as in the ventral and dorsal pathways~[8]: $\z_t=(\bm{c}_t,\bm{p}_t)$?\par
+  \end{minipage}
   \end{minipage}\vspace{0.5cm}\end{minipage}}\hfill
 \colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.5cm}
   \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
   {\large\bfseries\color{ink}References}\par\vspace{0.3cm}
   \scriptsize
-  Caron et al., Emerging properties in self-supervised vision transformers, ICCV 2021.\\
-  Grill et al., Bootstrap your own latent, NeurIPS 2020.\\
-  Agrawal, Carreira \& Malik, Learning to see by moving, ICCV 2015.\\
-  Jayaraman \& Grauman, Image representations tied to ego-motion, ICCV 2015.\\
-  Garrido et al., Split invariant equivariant representations (SIE), ICML 2023.\\
-  Lee et al., Set Transformer, ICML 2019.\\
-  Ghaemi et al., seq-JEPA, NeurIPS 2026.\\
-  Thorat et al., Predicting upcoming visual features during eye movements, arXiv 2025.\\
-  Ungerleider \& Mishkin, Two cortical visual systems, 1982.
+  {[1]}~Caron et al., Emerging properties in self-supervised vision transformers, ICCV 2021.\\
+  {[2]}~Grill et al., Bootstrap your own latent, NeurIPS 2020.\\
+  {[3]}~Ghaemi et al., seq-JEPA, NeurIPS 2026.\\
+  {[4]}~Thorat et al., Predicting upcoming visual features during eye movements, arXiv 2025.\\
+  {[5]}~Agrawal, Carreira \& Malik, Learning to see by moving, ICCV 2015.\\
+  {[6]}~Jayaraman \& Grauman, Image representations tied to ego-motion, ICCV 2015.\\
+  {[7]}~Lee et al., Set Transformer, ICML 2019.\\
+  {[8]}~Ungerleider \& Mishkin, Two cortical visual systems, 1982.
   \end{minipage}\vspace{0.5cm}\end{minipage}}
+
+\vspace{0.3cm}
+{\small\textbf{Acknowledgements.} This work was supported by the ANR project Bursts2Predict (ANR-25-CE37-6204).}
 
 \end{minipage}
 \end{frame}
