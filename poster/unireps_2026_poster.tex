@@ -48,7 +48,7 @@
   \end{minipage}}}
 
 \newlength{\footH}\setlength{\footH}{8.8cm}
-\newlength{\panelH}\setlength{\panelH}{27.95cm}
+\newlength{\panelH}\setlength{\panelH}{28.85cm}
 \newlength{\panelHb}\setlength{\panelHb}{26.75cm}   % second row (panels 3, 4)
 % figure on a white rectangle; optional argument = outer width
 \newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
@@ -84,7 +84,7 @@
 
 % ---------------------------------------------------------------- abstract
 {\color{ink}\rule{\linewidth}{2pt}}\par\vspace{0.3cm}
-\textbf{Abstract.} Brains and vision models encode space differently: views gathered by saccades \emph{vs.}\ dense image grids. Self-supervised encoders such as DINO produce global descriptors rich in semantics but nearly blind to space: shifted views of a scene are mapped to near-identical vectors. To address the encoding of space in a world without a fixed reference grid, we fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade.\par
+\textbf{Abstract.} Brains and vision models encode space differently: views gathered by saccades \emph{vs.}\ dense image grids. To address the encoding of space in a world without a fixed reference grid, we fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade, organizing the visual space as spatial relations between views.\par
 \vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}\par
 \vspace{0.6cm}\nointerlineskip
 
@@ -114,7 +114,7 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 \panel{pB}{\panelH}{2.\ Decoding position: the inverse model}
 {Our own eye movements tell us how views relate in space. Can this motor signal bring spatial information into a representation?}
 {%
-DINO's [CLS] token is trained for \textbf{invariance}: the displacement between two views can hardly be decoded from it. We fine-tune it with three losses: $L_1$, consistency with a slow (EMA) teacher~[2], keeps the semantics; $L_2$, the \textbf{forward model}~[3,4], predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}~[5,6], recovers $\av$ from $(\z_1,\z_2')$.
+Self-supervised encoders such as DINO produce global descriptors rich in semantics but nearly blind to space. To promote \textbf{equivariance} in the representation, we fine-tune DINO with three losses: $L_1$, consistency with a slow (EMA) teacher~[2], keeps the semantics; $L_2$, the \textbf{forward model}~[3,4], predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}~[5,6], recovers $\av$ from $(\z_1,\z_2')$.
 
 \vspace{0.5cm}
 \begin{minipage}[c]{0.44\linewidth}
@@ -140,7 +140,7 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
   \bottomrule
 \end{tabular}}}\par
 \raggedright
-\figcap{\textbf{Classification and shift prediction} (ImageNet-1K validation set). Inputs: embeddings of $128\times128$ views at random positions ($\sigma=0.33$), uniform or foveal. Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
+\figcap{\textbf{Classification and shift prediction} (ImageNet-1K validation set), on $128\times128$ views at random positions ($\sigma=0.33$). Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
 }
 
 \vspace{0.6cm}
