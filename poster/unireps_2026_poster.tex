@@ -43,7 +43,7 @@
   \end{minipage}}}
 
 \newlength{\footH}\setlength{\footH}{7.6cm}
-\newlength{\panelH}\setlength{\panelH}{27.8cm}
+\newlength{\panelH}\setlength{\panelH}{28.4cm}
 % figure on a white rectangle; optional argument = outer width
 \newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
 \newcommand{\figcap}[1]{\par\vspace{0.2cm}{\raggedright\small\color{black!80}#1\par}}
@@ -79,8 +79,8 @@
 % ---------------------------------------------------------------- abstract
 {\color{ink}\rule{\linewidth}{2pt}}\par\vspace{0.3cm}
 \textbf{Abstract.} Self-supervised visual encoders such as DINO produce global descriptors rich in semantics but nearly blind to space: shifted views of a scene are mapped to near-identical vectors. We fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade.\par
-\vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}
-\vspace{0.4cm}
+\vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}\par
+\vspace{0.6cm}\nointerlineskip
 
 % ================================================================ panels 1 | 2
 \panel{pA}{\panelH}{1.\ Foveal views: how does the eye see the world?}
@@ -137,7 +137,7 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
 \figcap{\textbf{Classification and shift prediction} (ImageNet-1K validation set). Inputs: embeddings of $128\times128$ views at random positions ($\sigma=0.33$), uniform or foveal. Top-1: linear head, $20$ epochs. MSE: MLP predicting the displacement between two views, $100$ epochs ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$. Foveal, without $L_3$: $64.8\%$, $0.138$.}
 }
 
-\vspace{0.8cm}
+\vspace{0.6cm}
 % ================================================================ panels 3 | 4
 \panel{pC}{\panelH}{3.\ Predicting the scene from a single view}
 {When we fixate one point, we already expect what lies around it. Can a single glance predict the rest of the scene?}
@@ -174,7 +174,7 @@ A set transformer~[7] predicts, from a few views, a target $\z^*$: the view that
 After the saccade, recognition improves with foveal views (\textbf{+2.5} points fine-tuned, +2 with DINO weights), but hardly with uniform views.
 }
 
-\vspace{0.8cm}
+\vspace{0.6cm}
 % ================================================================ footer
 \setlength{\fboxsep}{0pt}
 \colorbox{pF}{\begin{minipage}[t][\footH][t]{0.3\linewidth}\vspace{0.5cm}
@@ -182,16 +182,15 @@ After the saccade, recognition improves with foveal views (\textbf{+2.5} points 
   {\large\bfseries\color{ink}Take-home message}\par\vspace{0.3cm}
   An \textbf{inverse model} is enough to bring spatial content back into a self-supervised representation, by fine-tuning alone. A \textbf{handful of view vectors}, one per saccade, can then describe a scene and guide the next saccade.
   \end{minipage}\vspace{0.5cm}\end{minipage}}\hfill
-\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.5cm}
-  \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
-  {\large\bfseries\color{ink}Perspectives}\par\vspace{0.2cm}
-  \begin{minipage}[c]{0.56\linewidth}
-    \includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{fuster_where_what.png}
+\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.4cm}
+  \hspace*{0.6cm}\begin{minipage}[c]{\dimexpr\linewidth-1.0cm-1.545\footH+1.236cm}
+    {\large\bfseries\color{ink}Perspectives}\par\vspace{0.4cm}
+    \small\raggedright Objects \emph{vs.}\ space, as in the ventral and dorsal pathways~[8]\par
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.41\linewidth}
-    \small\raggedright Objects \emph{vs.}\ space, as in the ventral and dorsal pathways~[8]: $\z_t=(\bm{c}_t,\bm{p}_t)$?\par
-  \end{minipage}
-  \end{minipage}\vspace{0.5cm}\end{minipage}}\hfill
+  \begin{minipage}[c]{\dimexpr1.545\footH-1.236cm}
+    \includegraphics[height=\dimexpr\footH-0.8cm]{fuster_where_what.png}
+  \end{minipage}\hspace*{0.4cm}
+  \end{minipage}}\hfill
 \colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.5cm}
   \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
   {\large\bfseries\color{ink}References}\par\vspace{0.3cm}
@@ -201,7 +200,7 @@ After the saccade, recognition improves with foveal views (\textbf{+2.5} points 
   {[3]}~Ghaemi et al., seq-JEPA, NeurIPS 2026.\\
   {[4]}~Thorat et al., Predicting upcoming visual features during eye movements, arXiv 2025.\\
   {[5]}~Agrawal, Carreira \& Malik, Learning to see by moving, ICCV 2015.\\
-  {[6]}~Jayaraman \& Grauman, Image representations tied to ego-motion, ICCV 2015.\\
+  {[6]}~Jayaraman \& Grauman, Learning image representations tied to ego-motion, ICCV 2015.\\
   {[7]}~Lee et al., Set Transformer, ICML 2019.\\
   {[8]}~Ungerleider \& Mishkin, Two cortical visual systems, 1982.
   \end{minipage}\vspace{0.5cm}\end{minipage}}
