@@ -47,8 +47,9 @@
     \end{minipage}
   \end{minipage}}}
 
-\newlength{\footH}\setlength{\footH}{7.6cm}
-\newlength{\panelH}\setlength{\panelH}{28.4cm}
+\newlength{\footH}\setlength{\footH}{8.8cm}
+\newlength{\panelH}\setlength{\panelH}{27.95cm}
+\newlength{\panelHb}\setlength{\panelHb}{26.75cm}   % second row (panels 3, 4)
 % figure on a white rectangle; optional argument = outer width
 \newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
 \newcommand{\figcap}[1]{\par\vspace{0.2cm}{\raggedright\small\color{black!80}#1\par}}
@@ -83,7 +84,7 @@
 
 % ---------------------------------------------------------------- abstract
 {\color{ink}\rule{\linewidth}{2pt}}\par\vspace{0.3cm}
-\textbf{Abstract.} Self-supervised visual encoders such as DINO produce global descriptors rich in semantics but nearly blind to space: shifted views of a scene are mapped to near-identical vectors. We fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade.\par
+\textbf{Abstract.} Brains and vision models encode space differently: views gathered by saccades \emph{vs.}\ dense image grids. Self-supervised encoders such as DINO produce global descriptors rich in semantics but nearly blind to space: shifted views of a scene are mapped to near-identical vectors. To address the encoding of space in a world without a fixed reference grid, we fine-tune a pretrained DINO transformer on \emph{foveated} views with a \emph{forward model}, which predicts the next view from the current one and an eye displacement, and an \emph{inverse model}, which recovers the displacement from two views. The inverse objective brings spatial content into the [CLS] token, while label information is largely preserved. A scene can then be stored as a \emph{sparse set} of view vectors, one per saccade.\par
 \vspace{0.3cm}{\color{ink}\rule{\linewidth}{2pt}}\par
 \vspace{0.6cm}\nointerlineskip
 
@@ -111,7 +112,7 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 \end{minipage}
 }\hfill
 \panel{pB}{\panelH}{2.\ Decoding position: the inverse model}
-{How do we know where things are, when the eye never stops moving? Can a representation trained to be invariant tell where it is looking?}
+{Our own eye movements tell us how views relate in space. Can this motor signal bring spatial information into a representation?}
 {%
 DINO's [CLS] token is trained for \textbf{invariance}: the displacement between two views can hardly be decoded from it. We fine-tune it with three losses: $L_1$, consistency with a slow (EMA) teacher~[2], keeps the semantics; $L_2$, the \textbf{forward model}~[3,4], predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}~[5,6], recovers $\av$ from $(\z_1,\z_2')$.
 
@@ -144,7 +145,7 @@ An invariant code satisfies $L_1$ and $L_2$, but not $L_3$. After fine-tuning, t
 
 \vspace{0.6cm}
 % ================================================================ panels 3 | 4
-\panel{pC}{\panelH}{3.\ Predicting the scene from a single view}
+\panel{pC}{\panelHb}{3.\ Predicting the scene from a single view}
 {When we fixate one point, we already expect what lies around it. Can a single glance predict the rest of the scene?}
 {%
 Run in parallel over an $11\times11$ grid of displacements, the forward model turns \textbf{one central view} into a predictive map of view vectors. It halves the error of a predictor that ignores the displacement.
@@ -161,7 +162,7 @@ Run in parallel over an $11\times11$ grid of displacements, the forward model tu
 \vspace{0.3cm}
 \textbf{Semantic content}: the cosine similarity with the encoding of a cat, taken from another image, peaks over the cat, although this region is seen only at low resolution.
 }\hfill
-\panel{pD}{\panelH}{4.\ How does the brain encode a whole scene?}
+\panel{pD}{\panelHb}{4.\ How does the brain encode a whole scene?}
 {Each saccade brings a new glimpse, yet we perceive one stable scene. What must be kept from past views, and how is the next saccade chosen?}
 {%
 A scene is stored as a \textbf{view set}: the [CLS] vectors of the visited views, without positions. $k$ saccades cost $k$ tokens, against $256$ patch tokens for one view.
@@ -182,29 +183,33 @@ After the saccade, recognition improves with foveal views (\textbf{+2.5} points 
 \vspace{0.6cm}
 % ================================================================ footer
 \setlength{\fboxsep}{0pt}
-\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.3\linewidth}\vspace{0.5cm}
+\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.31\linewidth}\vspace{0.5cm}
   \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
   {\large\bfseries\color{ink}Take-home message}\par\vspace{0.3cm}
-  An \textbf{inverse model} is enough to bring spatial content back into a self-supervised representation, by fine-tuning alone. A \textbf{handful of view vectors}, one per saccade, can then describe a scene and guide the next saccade.
+  \begin{itemize}\setlength{\itemsep}{0.1cm}
+    \item Space is \textbf{relational}: it is built from the agent's own displacements (ego-motion).
+    \item An \textbf{inverse model} brings spatial content into a pretrained representation.
+    \item A \textbf{handful of view vectors}, one per saccade, can describe a scene and guide the next saccade.
+  \end{itemize}
   \end{minipage}\vspace{0.5cm}\end{minipage}}\hfill
-\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.4cm}
-  \hspace*{0.6cm}\begin{minipage}[c]{\dimexpr\linewidth-1.0cm-1.545\footH+1.236cm}
+\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.36\linewidth}\vspace{0.4cm}
+  \hspace*{0.6cm}\begin{minipage}[c]{\dimexpr\linewidth-1.5cm-1.545\footH+1.236cm}
     {\large\bfseries\color{ink}Perspectives}\par\vspace{0.4cm}
-    \footnotesize\raggedright \textbullet~Objects \emph{vs.}\ space, as in the ventral and dorsal pathways~[8].\par\vspace{0.2cm}
+    \small\raggedright \textbullet~Objects \emph{vs.}\ space, as in the ventral and dorsal pathways~[8].\par\vspace{0.2cm}
     \textbullet~Compare the representational geometry of the model with primate LFP recordings (RSA~[9]).\par
   \end{minipage}\hfill
   \begin{minipage}[c]{\dimexpr1.545\footH-1.236cm}
     \includegraphics[height=\dimexpr\footH-0.8cm]{fuster_where_what.png}
   \end{minipage}\hspace*{0.4cm}
   \end{minipage}}\hfill
-\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.33\linewidth}\vspace{0.5cm}
+\colorbox{pF}{\begin{minipage}[t][\footH][t]{0.31\linewidth}\vspace{0.5cm}
   \hspace*{0.6cm}\begin{minipage}{\dimexpr\linewidth-1.2cm}
   {\large\bfseries\color{ink}References}\par\vspace{0.3cm}
   \scriptsize
-  {[1]}~Caron et al., Emerging properties in self-supervised vision transformers, ICCV 2021.\\
+  {[1]}~Caron et al., Emerging properties in self-supervised ViTs, ICCV 2021.\\
   {[2]}~Grill et al., Bootstrap your own latent, NeurIPS 2020.\\
   {[3]}~Ghaemi et al., seq-JEPA, NeurIPS 2026.\\
-  {[4]}~Thorat et al., Predicting upcoming visual features during eye movements, arXiv 2025.\\
+  {[4]}~Thorat et al., Predicting upcoming visual features\dots, arXiv 2025.\\
   {[5]}~Agrawal, Carreira \& Malik, Learning to see by moving, ICCV 2015.\\
   {[6]}~Jayaraman \& Grauman, Learning image representations tied to ego-motion, ICCV 2015.\\
   {[7]}~Lee et al., Set Transformer, ICML 2019.\\
