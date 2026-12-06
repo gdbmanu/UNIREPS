@@ -44,6 +44,8 @@
 
 \newlength{\footH}\setlength{\footH}{6.6cm}
 \newlength{\panelH}\setlength{\panelH}{27.8cm}
+% figure on a white rectangle; optional argument = outer width
+\newcommand{\wfig}[2][\linewidth]{{\setlength{\fboxsep}{0.3cm}\colorbox{white}{\includegraphics[width=\dimexpr#1-0.6cm\relax]{#2}}}}
 \newcommand{\figcap}[1]{\par\vspace{0.2cm}{\raggedright\small\color{black!80}#1\par}}
 \newcommand{\z}{\bm{z}}
 \newcommand{\x}{\bm{x}}
@@ -78,7 +80,7 @@ Each view is a crop of the image, shifted at random from its center, and turned 
 
 \vspace{0.5cm}
 \centering
-\includegraphics[width=\linewidth]{01_pipeline.pdf}\par
+\wfig{01_pipeline.pdf}\par
 \raggedright
 \figcap{\textbf{Foveated views.} The image is zoomed ($\times1.5$); a view of size $S\times S$ is cropped around a center $(x,y)$ drawn from a Gaussian ($\sigma=0.33$, normalized coordinates); four nested crops of sides $S, S/2, S/4, S/8$ are resized to $64\times64$ and assembled into a $128\times128$ mosaic. Positional embeddings: linear combination of DINO's encodings at the positions of the patches within the pyramid.}
 
@@ -87,7 +89,7 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 
 \vspace{0.4cm}
 \begin{minipage}[c]{0.56\linewidth}
-  \includegraphics[width=\linewidth]{03_attn-maps.pdf}
+  \wfig{03_attn-maps.pdf}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.41\linewidth}
   {\raggedright\small\color{black!80}\textbf{Attention maps} of the [CLS] token, last block. (a)~Uniform crop, downsampled to $128\times128$; (b)~its attention map. (c)~Foveal mosaic of the same region; (d)~its reconstruction in image space. Attention before (e) and after (f) fine-tuning.\par}
@@ -99,10 +101,10 @@ The [CLS] attention falls on the same regions for uniform and foveal inputs; per
 DINO's [CLS] token is trained for \textbf{invariance}: the displacement between two views can hardly be decoded from it. We fine-tune it with three losses: $L_1$, consistency with a slow (EMA) teacher, keeps the semantics; $L_2$, the \textbf{forward model}, predicts $\z_2$ from $(\x_1,\av)$; $L_3$, the \textbf{inverse model}, recovers $\av$ from $(\z_1,\z_2')$.
 
 \vspace{0.5cm}
-\begin{minipage}[c]{0.50\linewidth}
-  \includegraphics[width=\linewidth]{02_2_training.pdf}
+\begin{minipage}[c]{0.44\linewidth}
+  \wfig{02_2_training.pdf}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.47\linewidth}
+\begin{minipage}[c]{0.53\linewidth}
   {\raggedright\small\color{black!80}\textbf{Student--teacher training} on triplets $(\x_1,\x_2,\av)$, $L=L_1+L_2+L_3$. The inverse model (3-layer MLP) reads the teacher's $\z_2'$, not the prediction, to avoid a leak of $\av$. Learning rates $10^{-6}$ (backbone) $<10^{-5}$ (predictor) $<10^{-4}$ (inverse); EMA momentum $0.9999$; ImageNet-1k, $20$ epochs, AdamW; $\sigma$ grows from $0.07$ to $0.33$; outer pyramid levels of $\x_1$ masked at random.\par}
 \end{minipage}
 
@@ -134,7 +136,7 @@ Run in parallel over an $11\times11$ grid of displacements, the forward model tu
 
 \vspace{0.5cm}
 \centering
-\includegraphics[width=\linewidth]{06_prediction-map.pdf}\par
+\wfig{06_prediction-map.pdf}\par
 \raggedright
 \figcap{\textbf{Spatial prediction map.} (a)~The predictor, fed with a grid of $11\times11$ coordinates and cross-attending to the tokens of a single foveal view, outputs an $11\times11\times768$ tensor. (b)~Foveal input. (c)~Norm of the predicted vectors. (d)~Reference view $\z_q$ centered on a cat, from another image. (e)~Visual input. (f)~Cosine similarity between $\z_q$ and the predicted vectors $\z_{ij}$. Forward model (validation MSE): $0.022$, against $0.043$ for the no-motion baseline $\z_1'$.}
 
@@ -151,7 +153,7 @@ A scene is stored as a \textbf{view set}: the [CLS] vectors of the visited views
 
 \vspace{0.5cm}
 \centering
-\includegraphics[width=\linewidth]{07_view-set-transformer.pdf}\par
+\wfig{07_view-set-transformer.pdf}\par
 \raggedright
 \figcap{\textbf{View-set transformer.} (a)~Two-block set transformer without positional encoding: $1$ to $14$ view vectors in, $\z^*$ out through a cross-attention token (MSE, $100$ epochs, AdamW). Each image has $30$ views at random positions; $\z^*$ is the view with the highest linear-head score for the true label. (b)~Similarity between $\z^*$ and the prediction map of the current view. (c)~Displacement given by the inverse model from $\z_t$ and $\z^*$. (d)~Test without labels: central view classified, saccade to $\av^*$, new view classified; accuracy gain against central-view accuracy.}
 
