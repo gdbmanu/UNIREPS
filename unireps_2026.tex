@@ -248,7 +248,7 @@ Let us now consider the feature vectors read at the output of the [CLS] token pa
 %\end{figure}
 \begin{table}[t]
   \centering
-  \caption{\textbf{Classification and shift prediction} (ImageNet-1K validation set). The probes receive complete $128\times128$ views at random positions ($\sigma=0.33$): the $S\times S$ region downsampled (uniform) or the foveal mosaic (foveal; Section~\ref{sec:views}). Top-1: linear head, one view; MSE: displacement between two views ($2\sigma^2\approx0.22$ for a constant guess). DINO on the full $224\times224$ image: $78.4\%$.}
+  \caption{\textbf{Classification and shift prediction}. The probes take as input the embeddings of $128\times128$ views cropped at random positions ($\sigma=0.33$) in ImageNet-1K images, given either as uniform views or as foveal mosaics (Section~\ref{sec:views}). Top-1: linear head trained for $20$ epochs on randomly shifted views; MSE: MLP trained for $100$ epochs to predict the displacement between two views ($2\sigma^2\approx0.22$ for a constant guess). Test on the ImageNet-1K validation set. For comparison, DINO on the full $224\times224$ image reaches $78.4\%$.}
   \label{tab:probes}
   \begin{tabular}{lcccc}
     \toprule
